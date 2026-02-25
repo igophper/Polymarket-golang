@@ -3,6 +3,7 @@ package polymarket
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strings"
 	"sync"
 
@@ -43,7 +44,7 @@ type ClobClient struct {
 // creds: API凭证（可选）
 // signatureType: 签名类型（0=EOA, 1=Email/Magic, 2=Browser proxy，可选）
 // funder: 资金持有者地址（用于代理钱包，可选）
-func NewClobClient(host string, chainID int, privateKey string, creds *ApiCreds, signatureType *int, funder string) (*ClobClient, error) {
+func NewClobClient(host string, chainID int, privateKey string, creds *ApiCreds, signatureType *int, funder string, httpClients ...*http.Client) (*ClobClient, error) {
 	// 移除host末尾的斜杠
 	if strings.HasSuffix(host, "/") {
 		host = host[:len(host)-1]
@@ -53,7 +54,7 @@ func NewClobClient(host string, chainID int, privateKey string, creds *ApiCreds,
 		host:      host,
 		chainID:   chainID,
 		creds:     creds,
-		httpClient: NewHTTPClient(host),
+		httpClient: NewHTTPClient(host, httpClients...),
 		tickSizes: make(map[string]TickSize),
 		negRisk:   make(map[string]bool),
 		feeRates:  make(map[string]int),

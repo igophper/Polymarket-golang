@@ -16,13 +16,15 @@ type HTTPClient struct {
 }
 
 // NewHTTPClient 创建新的HTTP客户端
-func NewHTTPClient(baseURL string) *HTTPClient {
-	return &HTTPClient{
-		client: &http.Client{
-			Timeout: 30 * time.Second,
-		},
-		baseURL: baseURL,
+// 可选传入自定义 *http.Client，未传入时使用默认配置（30s超时）
+func NewHTTPClient(baseURL string, httpClients ...*http.Client) *HTTPClient {
+	var client *http.Client
+	if len(httpClients) > 0 && httpClients[0] != nil {
+		client = httpClients[0]
+	} else {
+		client = &http.Client{Timeout: 30 * time.Second}
 	}
+	return &HTTPClient{client: client, baseURL: baseURL}
 }
 
 // Request 发送HTTP请求

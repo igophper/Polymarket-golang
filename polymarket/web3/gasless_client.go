@@ -31,12 +31,14 @@ type PolymarketGaslessWeb3Client struct {
 }
 
 // NewPolymarketGaslessWeb3Client 创建新的PolymarketGaslessWeb3Client
+// 可选传入自定义 *http.Client，未传入时使用默认配置（30s超时）
 func NewPolymarketGaslessWeb3Client(
 	privateKey string,
 	signatureType SignatureType,
 	builderCreds *polymarket.ApiCreds,
 	chainID int64,
 	rpcURL string,
+	httpClients ...*http.Client,
 ) (*PolymarketGaslessWeb3Client, error) {
 	if signatureType != SignatureTypePolyProxy && signatureType != SignatureTypeSafe {
 		return nil, fmt.Errorf("PolymarketGaslessWeb3Client only supports signature_type=1 (Poly proxy wallets) and signature_type=2 (Safe wallets)")
@@ -52,12 +54,19 @@ func NewPolymarketGaslessWeb3Client(
 		return nil, fmt.Errorf("failed to create signer: %w", err)
 	}
 
+	var httpClient *http.Client
+	if len(httpClients) > 0 && httpClients[0] != nil {
+		httpClient = httpClients[0]
+	} else {
+		httpClient = &http.Client{Timeout: 30 * time.Second}
+	}
+
 	return &PolymarketGaslessWeb3Client{
 		BaseWeb3Client: base,
 		signer:         signer,
 		relayConfig:    DefaultRelayConfig,
 		builderCreds:   builderCreds,
-		httpClient:     &http.Client{},
+		httpClient:     httpClient,
 	}, nil
 }
 
