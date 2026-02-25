@@ -1,5 +1,7 @@
 # Polymarket Go SDK
 
+> **Fork 说明**：本项目 fork 自 [0xNetuser/Polymarket-golang](https://github.com/0xNetuser/Polymarket-golang)，使用独立的 module path `github.com/igophper/Polymarket-golang` 进行独立版本管理，并增加了自定义 `http.Client` 注入等功能。
+
 [English](README.md) | [中文](README_zh.md)
 
 Polymarket CLOB（中央限价订单簿）API 的 Go 语言 SDK，完整实现了 [py-clob-client](https://github.com/Polymarket/py-clob-client) 的所有核心功能。
@@ -21,7 +23,7 @@ Follow at X:  @netu5er
 ## 安装
 
 ```bash
-go get github.com/0xNetuser/Polymarket-golang
+go get github.com/igophper/Polymarket-golang
 ```
 
 ## 快速开始
@@ -33,7 +35,7 @@ package main
 
 import (
     "fmt"
-    "github.com/0xNetuser/Polymarket-golang/polymarket"
+    "github.com/igophper/Polymarket-golang/polymarket"
 )
 
 func main() {
@@ -248,7 +250,7 @@ SDK 包含两个 Web3 客户端用于链上操作：
 ### PolymarketWeb3Client（支付 Gas）
 
 ```go
-import "github.com/0xNetuser/Polymarket-golang/polymarket/web3"
+import "github.com/igophper/Polymarket-golang/polymarket/web3"
 
 // 创建 Web3 客户端（需要支付 gas）
 client, err := web3.NewPolymarketWeb3Client(

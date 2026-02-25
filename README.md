@@ -1,5 +1,7 @@
 # Polymarket Go SDK
 
+> **Fork Notice**: This is a fork of [0xNetuser/Polymarket-golang](https://github.com/0xNetuser/Polymarket-golang) with custom module path `github.com/igophper/Polymarket-golang` for independent versioning and additional features (e.g. custom `http.Client` injection).
+
 [English](README.md) | [中文](README_zh.md)
 
 A comprehensive Go SDK for the Polymarket CLOB (Central Limit Order Book) API, fully implementing all core features from [py-clob-client](https://github.com/Polymarket/py-clob-client).
@@ -21,7 +23,7 @@ Follow at X:  @netu5er
 ## Installation
 
 ```bash
-go get github.com/0xNetuser/Polymarket-golang
+go get github.com/igophper/Polymarket-golang
 ```
 
 ## Quick Start
@@ -33,7 +35,7 @@ package main
 
 import (
     "fmt"
-    "github.com/0xNetuser/Polymarket-golang/polymarket"
+    "github.com/igophper/Polymarket-golang/polymarket"
 )
 
 func main() {
@@ -248,7 +250,7 @@ The SDK includes two Web3 clients for on-chain operations:
 ### PolymarketWeb3Client (Pay Gas)
 
 ```go
-import "github.com/0xNetuser/Polymarket-golang/polymarket/web3"
+import "github.com/igophper/Polymarket-golang/polymarket/web3"
 
 // Create Web3 client (pays gas for transactions)
 client, err := web3.NewPolymarketWeb3Client(

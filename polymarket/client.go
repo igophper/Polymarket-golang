@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	obuilder "github.com/0xNetuser/Polymarket-golang/polymarket/order_builder"
-	"github.com/0xNetuser/Polymarket-golang/polymarket/rfq"
+	obuilder "github.com/igophper/Polymarket-golang/polymarket/order_builder"
+	"github.com/igophper/Polymarket-golang/polymarket/rfq"
 	"github.com/ethereum/go-ethereum/common"
 )
 
