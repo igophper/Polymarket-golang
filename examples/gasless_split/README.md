@@ -17,9 +17,11 @@ Gasless 交易通过 Polymarket 的中继器提交，用户不需要支付 POL (
 |------|------|------|--------|
 | `PRIVATE_KEY` | ✅ | 私钥（带或不带 0x 前缀） | - |
 | `CONDITION_ID` | ✅ | 市场的 Condition ID | - |
-| `BUILDER_API_KEY` | ✅ | Builder API Key（从 Polymarket 获取） | - |
-| `BUILDER_API_SECRET` | ✅ | Builder API Secret | - |
-| `BUILDER_API_PASSPHRASE` | ✅ | Builder API Passphrase | - |
+| `BUILDER_API_KEY` | ❌ | Builder API Key（可选） | - |
+| `BUILDER_API_SECRET` | ❌ | Builder API Secret | - |
+| `BUILDER_API_PASSPHRASE` | ❌ | Builder API Passphrase | - |
+| `RELAYER_API_KEY` | ❌ | Relayer API Key（优先于 Builder） | - |
+| `RELAYER_API_KEY_ADDRESS` | ❌ | Relayer API Key 对应地址 | - |
 | `CHAIN_ID` | ❌ | 链 ID | `137` (Polygon) |
 | `RPC_URL` | ❌ | 自定义 RPC URL | 默认 Polygon RPC |
 | `SIGNATURE_TYPE` | ❌ | 签名类型 (1=PolyProxy, 2=Safe) | `1` |
@@ -51,11 +53,17 @@ export PRIVATE_KEY="your-private-key"
 export CONDITION_ID="0x..."
 export AMOUNT="10.0"
 
-# Builder 凭证（必需）
+# 三选一：
+# 1. Relayer API Key（优先）
+export RELAYER_API_KEY="your-relayer-api-key"
+export RELAYER_API_KEY_ADDRESS="0xYourRelayerApiKeyAddress"
+
+# 2. Builder 凭证
 export BUILDER_API_KEY="your-builder-api-key"
 export BUILDER_API_SECRET="your-builder-api-secret"
 export BUILDER_API_PASSPHRASE="your-builder-passphrase"
 
+# 3. 都不设置时，示例会回退到 Polymarket 签名服务器
 go run main.go
 ```
 
@@ -72,7 +80,7 @@ chmod +x run.sh
 
 ```bash
 PRIVATE_KEY="0x..." CONDITION_ID="0x..." AMOUNT="10.0" \
-  BUILDER_API_KEY="..." BUILDER_API_SECRET="..." BUILDER_API_PASSPHRASE="..." \
+  RELAYER_API_KEY="..." RELAYER_API_KEY_ADDRESS="0x..." \
   go run main.go
 ```
 
@@ -137,9 +145,9 @@ USDC Balance: 90.000000 (减少 10.000000)
 
 ## 注意事项
 
-1. **Builder 凭证必需**：Gasless 交易需要 Builder API 凭证，从 [Polymarket Builder](https://polymarket.com/builder) 获取
+1. **中继认证支持三种方式**：Relayer API Key、Builder 凭证、Polymarket 签名服务器
 2. **钱包类型**：Gasless 只支持 PolyProxy 和 Safe 钱包，不支持 EOA
 3. **授权**：首次操作前需要设置代币授权（可能需要支付 gas）
 4. **中继延迟**：Gasless 交易可能比直接交易稍慢
-5. **配额限制**：中继器有每日配额限制，超出配额后需等待重置
-
+5. **优先级**：如果同时设置了 Relayer API Key 和 Builder 凭证，SDK 会优先使用 Relayer API Key
+6. **配额限制**：中继器有每日配额限制，超出配额后需等待重置

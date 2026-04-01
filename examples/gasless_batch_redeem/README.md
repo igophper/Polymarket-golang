@@ -14,9 +14,16 @@
 ```bash
 # 设置环境变量
 export PRIVATE_KEY="0x..."
-export BUILDER_API_KEY="..."
-export BUILDER_API_SECRET="..."
-export BUILDER_API_PASSPHRASE="..."
+
+# 执行赎回时二选一：
+# 1. Relayer API Key（优先）
+export RELAYER_API_KEY="..."
+export RELAYER_API_KEY_ADDRESS="0x..."
+
+# 2. Builder 凭证
+# export BUILDER_API_KEY="..."
+# export BUILDER_API_SECRET="..."
+# export BUILDER_API_PASSPHRASE="..."
 
 # 仅检查可赎回头寸（不执行赎回）
 CHECK_ONLY=true ./run.sh
@@ -30,18 +37,20 @@ CHECK_ONLY=true ./run.sh
 | 变量 | 说明 | 必需 |
 |------|------|------|
 | PRIVATE_KEY | 私钥 | ✓ |
-| BUILDER_API_KEY | Builder API Key | 赎回时必需 |
-| BUILDER_API_SECRET | Builder API Secret | 赎回时必需 |
-| BUILDER_API_PASSPHRASE | Builder API Passphrase | 赎回时必需 |
+| RELAYER_API_KEY | Relayer API Key | 执行赎回时二选一 |
+| RELAYER_API_KEY_ADDRESS | Relayer API Key 对应地址 | 执行赎回时二选一 |
+| BUILDER_API_KEY | Builder API Key | 执行赎回时二选一 |
+| BUILDER_API_SECRET | Builder API Secret | 执行赎回时二选一 |
+| BUILDER_API_PASSPHRASE | Builder API Passphrase | 执行赎回时二选一 |
 | CHECK_ONLY | 设为 `true` 仅检查 | ✗ |
 | CHAIN_ID | 链 ID (默认 137) | ✗ |
 | RPC_URL | 自定义 RPC URL | ✗ |
 
-## 获取 Builder 凭证
+## 获取中继凭证
 
-1. 访问 https://polymarket.com/builder
-2. 创建或登录 Builder 账户
-3. 生成 API Key
+1. 优先使用 Relayer API Key
+2. 如未申请 Relayer API Key，可使用 Builder 凭证
+3. `CHECK_ONLY=true` 时不需要任何中继凭证
 
 ## 示例输出
 

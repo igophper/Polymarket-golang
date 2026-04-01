@@ -294,6 +294,12 @@ client, err := web3.NewPolymarketGaslessWeb3Client(
     "",
 )
 
+// Optional: use Relayer API Key (takes precedence over Builder credentials)
+client.SetRelayerCreds(&polymarket.RelayerCreds{
+    APIKey:        "your-relayer-api-key",
+    APIKeyAddress: "0xYourRelayerApiKeyAddress",
+})
+
 // Same operations as PolymarketWeb3Client
 receipt, _ := client.SplitPosition(conditionID, 100.0, true)
 receipt, _ := client.MergePosition(conditionID, 100.0, true)
@@ -398,7 +404,7 @@ polymarket/
 - [x] `PolymarketGaslessWeb3Client` - Gasless transactions via relay
   - [x] Supports PolyProxy and Safe wallets
   - [x] Same operations as Web3Client without gas fees
-  - [x] **Requires Builder credentials** (obtained from Polymarket)
+  - [x] Supports **Relayer API Key**, **Builder credentials**, or Polymarket signing server fallback
   - [x] **Dynamic Relay Address**: Automatically fetches the current relay node address from `/relay-payload` endpoint
   - [x] **Batch Redeem**: `RedeemPositions()` - Redeem multiple conditionIds in a single transaction
 
@@ -442,6 +448,17 @@ The example programs use the following environment variables:
 - `TOKEN_ID` (optional): Token ID for conditional token balance queries
 
 ## Changelog
+
+### v0.3.2 (2026-04-01)
+
+#### New Features
+
+- **Relayer API Key support for gasless Web3**
+  - Added `RelayerCreds` and `CreateRelayerHeaders()`
+  - Added `SetRelayerCreds()` to `PolymarketGaslessWeb3Client`
+  - Relay header selection priority is now: Relayer API Key > Builder credentials > signing server
+  - Added regression test for relayer header precedence
+  - Updated gasless examples and README docs to show relayer configuration
 
 ### v0.2.7 (2026-03-14)
 

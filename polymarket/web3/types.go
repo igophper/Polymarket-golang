@@ -97,15 +97,15 @@ type SafeTransaction struct {
 
 // RelaySubmitRequest 中继提交请求
 type RelaySubmitRequest struct {
-	Data            string                 `json:"data"`
-	From            string                 `json:"from"`
-	Metadata        string                 `json:"metadata"`
-	Nonce           string                 `json:"nonce"`
-	ProxyWallet     string                 `json:"proxyWallet"`
-	Signature       string                 `json:"signature"`
-	SignatureParams map[string]interface{} `json:"signatureParams"`
-	To              string                 `json:"to"`
-	Type            string                 `json:"type"` // "PROXY" or "SAFE"
+	Data            string         `json:"data"`
+	From            string         `json:"from"`
+	Metadata        string         `json:"metadata"`
+	Nonce           string         `json:"nonce"`
+	ProxyWallet     string         `json:"proxyWallet"`
+	Signature       string         `json:"signature"`
+	SignatureParams map[string]any `json:"signatureParams"`
+	To              string         `json:"to"`
+	Type            string         `json:"type"` // "PROXY" or "SAFE"
 }
 
 // RelayResponse 中继响应

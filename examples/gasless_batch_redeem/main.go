@@ -9,9 +9,9 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/igophper/Polymarket-golang/polymarket"
 	"github.com/igophper/Polymarket-golang/polymarket/web3"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 // Position API 返回的头寸结构
@@ -64,6 +64,7 @@ func main() {
 
 	// Builder 凭证
 	var builderCreds *polymarket.ApiCreds
+	authMode := "Polymarket 签名服务器"
 	apiKey := os.Getenv("BUILDER_API_KEY")
 	apiSecret := os.Getenv("BUILDER_API_SECRET")
 	apiPassphrase := os.Getenv("BUILDER_API_PASSPHRASE")
@@ -73,8 +74,22 @@ func main() {
 			APISecret:     apiSecret,
 			APIPassphrase: apiPassphrase,
 		}
-	} else if !checkOnly {
-		log.Fatal("错误: Gasless 交易需要 Builder 凭证")
+		authMode = "本地 Builder 凭证"
+	}
+
+	var relayerCreds *polymarket.RelayerCreds
+	relayerAPIKey := os.Getenv("RELAYER_API_KEY")
+	relayerAPIKeyAddress := os.Getenv("RELAYER_API_KEY_ADDRESS")
+	if relayerAPIKey != "" && relayerAPIKeyAddress != "" {
+		relayerCreds = &polymarket.RelayerCreds{
+			APIKey:        relayerAPIKey,
+			APIKeyAddress: relayerAPIKeyAddress,
+		}
+		authMode = "Relayer API Key"
+	}
+
+	if !checkOnly && builderCreds == nil && relayerCreds == nil {
+		log.Fatal("错误: 执行赎回需要 Builder 凭证或 Relayer API Key")
 	}
 
 	fmt.Println("\n=== Polymarket Auto Batch Redeem ===")
@@ -84,6 +99,7 @@ func main() {
 	} else {
 		fmt.Println("模式: 执行赎回")
 	}
+	fmt.Printf("认证方式: %s\n", authMode)
 
 	// 创建 Gasless Web3 客户端
 	fmt.Println("\n正在创建客户端...")
@@ -96,6 +112,9 @@ func main() {
 	)
 	if err != nil {
 		log.Fatalf("创建客户端失败: %v", err)
+	}
+	if relayerCreds != nil {
+		client.SetRelayerCreds(relayerCreds)
 	}
 
 	proxyAddress := client.Address.Hex()

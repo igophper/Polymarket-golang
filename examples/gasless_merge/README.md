@@ -16,9 +16,11 @@
 |------|------|------|--------|
 | `PRIVATE_KEY` | ✅ | 私钥（带或不带 0x 前缀） | - |
 | `CONDITION_ID` | ✅ | 市场的 Condition ID | - |
-| `BUILDER_API_KEY` | ✅ | Builder API Key（从 Polymarket 获取） | - |
-| `BUILDER_API_SECRET` | ✅ | Builder API Secret | - |
-| `BUILDER_API_PASSPHRASE` | ✅ | Builder API Passphrase | - |
+| `BUILDER_API_KEY` | 条件必需 | Builder API Key（与 Relayer 二选一） | - |
+| `BUILDER_API_SECRET` | 条件必需 | Builder API Secret | - |
+| `BUILDER_API_PASSPHRASE` | 条件必需 | Builder API Passphrase | - |
+| `RELAYER_API_KEY` | 条件必需 | Relayer API Key（优先于 Builder） | - |
+| `RELAYER_API_KEY_ADDRESS` | 条件必需 | Relayer API Key 对应地址 | - |
 | `CHAIN_ID` | ❌ | 链 ID | `137` (Polygon) |
 | `RPC_URL` | ❌ | 自定义 RPC URL | 默认 Polygon RPC |
 | `SIGNATURE_TYPE` | ❌ | 签名类型 (1=PolyProxy, 2=Safe) | `1` |
@@ -34,10 +36,15 @@ export PRIVATE_KEY="your-private-key"
 export CONDITION_ID="0x..."
 export AMOUNT="10.0"
 
-# Builder 凭证（必需）
-export BUILDER_API_KEY="your-builder-api-key"
-export BUILDER_API_SECRET="your-builder-api-secret"
-export BUILDER_API_PASSPHRASE="your-builder-passphrase"
+# 二选一：
+# 1. Relayer API Key（优先）
+export RELAYER_API_KEY="your-relayer-api-key"
+export RELAYER_API_KEY_ADDRESS="0xYourRelayerApiKeyAddress"
+
+# 2. Builder 凭证
+# export BUILDER_API_KEY="your-builder-api-key"
+# export BUILDER_API_SECRET="your-builder-api-secret"
+# export BUILDER_API_PASSPHRASE="your-builder-passphrase"
 
 go run main.go
 ```
@@ -55,7 +62,7 @@ chmod +x run.sh
 
 ```bash
 PRIVATE_KEY="0x..." CONDITION_ID="0x..." AMOUNT="10.0" \
-  BUILDER_API_KEY="..." BUILDER_API_SECRET="..." BUILDER_API_PASSPHRASE="..." \
+  RELAYER_API_KEY="..." RELAYER_API_KEY_ADDRESS="0x..." \
   go run main.go
 ```
 
@@ -107,10 +114,11 @@ USDC Balance: 100.000000 (增加 10.000000)
 
 ## 注意事项
 
-1. **Builder 凭证必需**：Gasless 交易需要 Builder API 凭证
+1. **认证方式**：执行交易时需要 Relayer API Key 或 Builder 凭证
 2. **代币配对**：您必须同时持有等量的 Yes 和 No 代币才能合并
 3. **钱包类型**：Gasless 只支持 PolyProxy 和 Safe 钱包
-4. **配额限制**：中继器有每日配额限制
+4. **优先级**：如果同时设置了 Relayer API Key 和 Builder 凭证，SDK 会优先使用 Relayer API Key
+5. **配额限制**：中继器有每日配额限制
 
 ## 相关操作
 
@@ -120,4 +128,3 @@ USDC Balance: 100.000000 (增加 10.000000)
 | 合并 | `MergePosition()` | Yes + No → USDC |
 | 赎回 | `RedeemPosition()` | 市场结算后赎回 |
 | 转换 | `ConvertPositions()` | NegRisk No → Yes + USDC |
-

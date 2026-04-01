@@ -6,9 +6,9 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/igophper/Polymarket-golang/polymarket"
 	"github.com/igophper/Polymarket-golang/polymarket/web3"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 func main() {
@@ -60,8 +60,9 @@ func main() {
 	negRiskStr := os.Getenv("NEG_RISK")
 	negRisk := negRiskStr == "true" || negRiskStr == "1"
 
-	// Builder 凭证（必需）
+	// Builder 凭证（可选，与 Relayer API Key 二选一）
 	var builderCreds *polymarket.ApiCreds
+	authMode := ""
 	apiKey := os.Getenv("BUILDER_API_KEY")
 	apiSecret := os.Getenv("BUILDER_API_SECRET")
 	apiPassphrase := os.Getenv("BUILDER_API_PASSPHRASE")
@@ -71,10 +72,25 @@ func main() {
 			APISecret:     apiSecret,
 			APIPassphrase: apiPassphrase,
 		}
-		fmt.Println("使用本地 Builder 凭证进行签名")
-	} else {
-		log.Fatal("错误: Gasless 交易需要 Builder 凭证 (BUILDER_API_KEY, BUILDER_API_SECRET, BUILDER_API_PASSPHRASE)")
+		authMode = "本地 Builder 凭证"
 	}
+
+	var relayerCreds *polymarket.RelayerCreds
+	relayerAPIKey := os.Getenv("RELAYER_API_KEY")
+	relayerAPIKeyAddress := os.Getenv("RELAYER_API_KEY_ADDRESS")
+	if relayerAPIKey != "" && relayerAPIKeyAddress != "" {
+		relayerCreds = &polymarket.RelayerCreds{
+			APIKey:        relayerAPIKey,
+			APIKeyAddress: relayerAPIKeyAddress,
+		}
+		authMode = "Relayer API Key"
+	}
+
+	if builderCreds == nil && relayerCreds == nil {
+		log.Fatal("错误: Gasless 交易需要 Builder 凭证或 Relayer API Key")
+	}
+
+	fmt.Printf("使用 %s 进行中继认证\n", authMode)
 
 	fmt.Println("\n=== Polymarket Gasless Merge 示例 ===")
 	fmt.Printf("Chain ID: %d\n", chainID)
@@ -94,6 +110,9 @@ func main() {
 	)
 	if err != nil {
 		log.Fatalf("创建客户端失败: %v", err)
+	}
+	if relayerCreds != nil {
+		client.SetRelayerCreds(relayerCreds)
 	}
 
 	fmt.Printf("✓ 客户端创建成功\n")
@@ -166,4 +185,3 @@ func getSignatureTypeName(sigType int) string {
 		return "Unknown"
 	}
 }
-

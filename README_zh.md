@@ -284,7 +284,7 @@ receipt, _ := client.TransferToken("token-id", recipient, 50.0)
 ### PolymarketGaslessWeb3Client（无 Gas）
 
 ```go
-// 创建无 Gas Web3 客户端（通过中继器交易，无需 gas）
+// 创建无 Gas Web3 客户端（通过中继器交易，无需 gas） 
 // 仅支持 signature_type=1 (PolyProxy) 或 signature_type=2 (Safe)
 client, err := web3.NewPolymarketGaslessWeb3Client(
     "your-private-key",
@@ -293,6 +293,12 @@ client, err := web3.NewPolymarketGaslessWeb3Client(
     137,
     "",
 )
+
+// 可选：使用 Relayer API Key（优先级高于 Builder 凭证）
+client.SetRelayerCreds(&polymarket.RelayerCreds{
+    APIKey:        "your-relayer-api-key",
+    APIKeyAddress: "0xYourRelayerApiKeyAddress",
+})
 
 // 与 PolymarketWeb3Client 相同的操作
 receipt, _ := client.SplitPosition(conditionID, 100.0, true)
@@ -398,7 +404,7 @@ polymarket/
 - [x] `PolymarketGaslessWeb3Client` - 无 gas 交易（通过中继器）
   - [x] 支持 PolyProxy 和 Safe 钱包
   - [x] 与 Web3Client 相同的操作，无需支付 gas
-  - [x] **需要 Builder 凭证**（从 Polymarket 获取）
+  - [x] 支持 **Relayer API Key**、**Builder 凭证** 或 Polymarket 签名服务器兜底
   - [x] **动态 Relay 地址**：自动从 `/relay-payload` 端点获取当前中继节点地址
   - [x] **批量赎回**: `RedeemPositions()` - 单次交易赎回多个 conditionId
 
@@ -442,6 +448,17 @@ polymarket/
 - `TOKEN_ID` (可选): 条件代币余额查询的 token ID
 
 ## 更新日志
+
+### v0.3.2 (2026-04-01)
+
+#### 新功能
+
+- **Gasless Web3 新增 Relayer API Key 支持**
+  - 新增 `RelayerCreds` 和 `CreateRelayerHeaders()`
+  - 为 `PolymarketGaslessWeb3Client` 新增 `SetRelayerCreds()`
+  - 中继认证头优先级调整为：Relayer API Key > Builder 凭证 > 签名服务器
+  - 新增 relayer 头优先级回归测试
+  - 更新 gasless 示例和 README，展示 relayer 配置方法
 
 ### v0.2.7 (2026-03-14)
 
@@ -506,4 +523,3 @@ polymarket/
 ## 贡献
 
 欢迎贡献！请随时提交 Pull Request。
-

@@ -16,11 +16,15 @@ export CONDITION_ID="${CONDITION_ID:-}"  # 必须设置
 export AMOUNT="${AMOUNT:-10.0}"          # 合并数量（代币数量）
 export NEG_RISK="${NEG_RISK:-true}"      # 是否为 NegRisk 市场
 
-# Builder 凭证（必需，从 https://polymarket.com/builder 获取）
+# 可选认证方式：
+# 1. Relayer API Key（优先）
+export RELAYER_API_KEY="${RELAYER_API_KEY:-}"
+export RELAYER_API_KEY_ADDRESS="${RELAYER_API_KEY_ADDRESS:-}"
+
+# 2. Builder 凭证
 export BUILDER_API_KEY="${BUILDER_API_KEY:-}"
 export BUILDER_API_SECRET="${BUILDER_API_SECRET:-}"
 export BUILDER_API_PASSPHRASE="${BUILDER_API_PASSPHRASE:-}"
 
 # 运行程序
 go run main.go
-

@@ -11,7 +11,12 @@ export RPC_URL="${RPC_URL:-}"
 # 设置为 true 只检查不赎回
 export CHECK_ONLY="${CHECK_ONLY:-false}"
 
-# Builder 凭证（必需，从 https://polymarket.com/builder 获取）
+# 可选认证方式：
+# 1. Relayer API Key（优先）
+export RELAYER_API_KEY="${RELAYER_API_KEY:-}"
+export RELAYER_API_KEY_ADDRESS="${RELAYER_API_KEY_ADDRESS:-}"
+
+# 2. Builder 凭证
 export BUILDER_API_KEY="${BUILDER_API_KEY:-}"
 export BUILDER_API_SECRET="${BUILDER_API_SECRET:-}"
 export BUILDER_API_PASSPHRASE="${BUILDER_API_PASSPHRASE:-}"
@@ -23,8 +28,9 @@ if [ -z "$PRIVATE_KEY" ]; then
 fi
 
 if [ "$CHECK_ONLY" != "true" ]; then
-    if [ -z "$BUILDER_API_KEY" ] || [ -z "$BUILDER_API_SECRET" ] || [ -z "$BUILDER_API_PASSPHRASE" ]; then
-        echo "错误: 执行赎回需要 Builder 凭证"
+    if { [ -z "$RELAYER_API_KEY" ] || [ -z "$RELAYER_API_KEY_ADDRESS" ]; } && \
+       { [ -z "$BUILDER_API_KEY" ] || [ -z "$BUILDER_API_SECRET" ] || [ -z "$BUILDER_API_PASSPHRASE" ]; }; then
+        echo "错误: 执行赎回需要 Builder 凭证或 Relayer API Key"
         echo "设置 CHECK_ONLY=true 可以仅检查可赎回头寸"
         exit 1
     fi

@@ -6,9 +6,9 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/igophper/Polymarket-golang/polymarket"
 	"github.com/igophper/Polymarket-golang/polymarket/web3"
-	"github.com/ethereum/go-ethereum/common"
 )
 
 func main() {
@@ -62,6 +62,7 @@ func main() {
 
 	// 可选：Builder 凭证（用于签名中继请求）
 	var builderCreds *polymarket.ApiCreds
+	authMode := "Polymarket 签名服务器"
 	apiKey := os.Getenv("BUILDER_API_KEY")
 	apiSecret := os.Getenv("BUILDER_API_SECRET")
 	apiPassphrase := os.Getenv("BUILDER_API_PASSPHRASE")
@@ -71,10 +72,21 @@ func main() {
 			APISecret:     apiSecret,
 			APIPassphrase: apiPassphrase,
 		}
-		fmt.Println("使用本地 Builder 凭证进行签名")
-	} else {
-		fmt.Println("使用 Polymarket 签名服务器")
+		authMode = "本地 Builder 凭证"
 	}
+
+	var relayerCreds *polymarket.RelayerCreds
+	relayerAPIKey := os.Getenv("RELAYER_API_KEY")
+	relayerAPIKeyAddress := os.Getenv("RELAYER_API_KEY_ADDRESS")
+	if relayerAPIKey != "" && relayerAPIKeyAddress != "" {
+		relayerCreds = &polymarket.RelayerCreds{
+			APIKey:        relayerAPIKey,
+			APIKeyAddress: relayerAPIKeyAddress,
+		}
+		authMode = "Relayer API Key"
+	}
+
+	fmt.Printf("使用 %s 进行中继认证\n", authMode)
 
 	fmt.Println("\n=== Polymarket Gasless Split 示例 ===")
 	fmt.Printf("Chain ID: %d\n", chainID)
@@ -94,6 +106,9 @@ func main() {
 	)
 	if err != nil {
 		log.Fatalf("创建客户端失败: %v", err)
+	}
+	if relayerCreds != nil {
+		client.SetRelayerCreds(relayerCreds)
 	}
 
 	fmt.Printf("✓ 客户端创建成功\n")
@@ -171,4 +186,3 @@ func getSignatureTypeName(sigType int) string {
 		return "Unknown"
 	}
 }
-

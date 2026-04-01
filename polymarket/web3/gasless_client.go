@@ -27,6 +27,7 @@ type PolymarketGaslessWeb3Client struct {
 	signer       *polymarket.Signer
 	relayConfig  RelayConfig
 	builderCreds *polymarket.ApiCreds
+	relayerCreds *polymarket.RelayerCreds
 	httpClient   *http.Client
 }
 
@@ -68,6 +69,11 @@ func NewPolymarketGaslessWeb3Client(
 		builderCreds:   builderCreds,
 		httpClient:     httpClient,
 	}, nil
+}
+
+// SetRelayerCreds 设置 Relayer API 凭证
+func (c *PolymarketGaslessWeb3Client) SetRelayerCreds(creds *polymarket.RelayerCreds) {
+	c.relayerCreds = creds
 }
 
 // Execute 通过无gas中继执行交易
@@ -264,7 +270,7 @@ func (c *PolymarketGaslessWeb3Client) buildProxyRelayTransaction(to common.Addre
 		Nonce:       strconv.Itoa(proxyNonce),
 		ProxyWallet: proxyWalletAddr.Hex(),
 		Signature:   signature,
-		SignatureParams: map[string]interface{}{
+		SignatureParams: map[string]any{
 			"gasPrice":   gasPrice,
 			"gasLimit":   gasLimit,
 			"relayerFee": relayerFee,
@@ -317,7 +323,7 @@ func (c *PolymarketGaslessWeb3Client) buildSafeRelayTransaction(to common.Addres
 		Nonce:       strconv.Itoa(safeNonce),
 		ProxyWallet: safeProxyAddr.Hex(),
 		Signature:   signature,
-		SignatureParams: map[string]interface{}{
+		SignatureParams: map[string]any{
 			"baseGas":        "0",
 			"gasPrice":       "0",
 			"gasToken":       AddressZero.Hex(),
@@ -363,6 +369,10 @@ func (c *PolymarketGaslessWeb3Client) getSafeTransactionHash(to common.Address, 
 
 // getRelayHeaders 获取中继请求headers
 func (c *PolymarketGaslessWeb3Client) getRelayHeaders(body *RelaySubmitRequest) (map[string]string, error) {
+	if c.relayerCreds != nil {
+		return polymarket.CreateRelayerHeaders(c.relayerCreds)
+	}
+
 	bodyJSON, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
@@ -370,7 +380,7 @@ func (c *PolymarketGaslessWeb3Client) getRelayHeaders(body *RelaySubmitRequest) 
 
 	if c.builderCreds == nil {
 		// 使用签名服务器获取headers
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"method": "POST",
 			"path":   "/submit",
 			"body":   string(bodyJSON),
@@ -729,7 +739,7 @@ func (c *PolymarketGaslessWeb3Client) buildBatchProxyRelayTransaction(calls []Pr
 		Nonce:       strconv.Itoa(proxyNonce),
 		ProxyWallet: proxyWalletAddr.Hex(),
 		Signature:   signature,
-		SignatureParams: map[string]interface{}{
+		SignatureParams: map[string]any{
 			"gasPrice":   gasPrice,
 			"gasLimit":   gasLimit,
 			"relayerFee": relayerFee,

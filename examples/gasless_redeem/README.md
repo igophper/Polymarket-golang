@@ -16,9 +16,11 @@
 |------|------|------|--------|
 | `PRIVATE_KEY` | ✅ | 私钥（带或不带 0x 前缀） | - |
 | `CONDITION_ID` | ✅ | 已结算市场的 Condition ID | - |
-| `BUILDER_API_KEY` | ✅ | Builder API Key（从 Polymarket 获取） | - |
-| `BUILDER_API_SECRET` | ✅ | Builder API Secret | - |
-| `BUILDER_API_PASSPHRASE` | ✅ | Builder API Passphrase | - |
+| `BUILDER_API_KEY` | 条件必需 | Builder API Key（与 Relayer 二选一） | - |
+| `BUILDER_API_SECRET` | 条件必需 | Builder API Secret | - |
+| `BUILDER_API_PASSPHRASE` | 条件必需 | Builder API Passphrase | - |
+| `RELAYER_API_KEY` | 条件必需 | Relayer API Key（优先于 Builder） | - |
+| `RELAYER_API_KEY_ADDRESS` | 条件必需 | Relayer API Key 对应地址 | - |
 | `CHAIN_ID` | ❌ | 链 ID | `137` (Polygon) |
 | `RPC_URL` | ❌ | 自定义 RPC URL | 默认 Polygon RPC |
 | `SIGNATURE_TYPE` | ❌ | 签名类型 (1=PolyProxy, 2=Safe) | `1` |
@@ -41,10 +43,15 @@
 export PRIVATE_KEY="your-private-key"
 export CONDITION_ID="0x..."  # 已结算市场的 condition ID
 
-# Builder 凭证（必需）
-export BUILDER_API_KEY="your-builder-api-key"
-export BUILDER_API_SECRET="your-builder-api-secret"
-export BUILDER_API_PASSPHRASE="your-builder-passphrase"
+# 二选一：
+# 1. Relayer API Key（优先）
+export RELAYER_API_KEY="your-relayer-api-key"
+export RELAYER_API_KEY_ADDRESS="0xYourRelayerApiKeyAddress"
+
+# 2. Builder 凭证
+# export BUILDER_API_KEY="your-builder-api-key"
+# export BUILDER_API_SECRET="your-builder-api-secret"
+# export BUILDER_API_PASSPHRASE="your-builder-passphrase"
 
 go run main.go
 ```
@@ -62,7 +69,7 @@ chmod +x run.sh
 
 ```bash
 PRIVATE_KEY="0x..." CONDITION_ID="0x..." \
-  BUILDER_API_KEY="..." BUILDER_API_SECRET="..." BUILDER_API_PASSPHRASE="..." \
+  RELAYER_API_KEY="..." RELAYER_API_KEY_ADDRESS="0x..." \
   go run main.go
 ```
 
@@ -134,10 +141,11 @@ if market["closed"].(bool) && market["resolved"].(bool) {
 ## 注意事项
 
 1. **市场必须已结算**：只有结算后的市场才能赎回
-2. **Builder 凭证必需**：Gasless 交易需要 Builder API 凭证
+2. **认证方式**：执行交易时需要 Relayer API Key 或 Builder 凭证
 3. **失败代币无价值**：只有获胜结果的代币可以兑换 USDC
 4. **钱包类型**：Gasless 只支持 PolyProxy 和 Safe 钱包
-5. **配额限制**：中继器有每日配额限制
+5. **优先级**：如果同时设置了 Relayer API Key 和 Builder 凭证，SDK 会优先使用 Relayer API Key
+6. **配额限制**：中继器有每日配额限制
 
 ## 相关操作
 
@@ -158,4 +166,3 @@ A: 失败结果的代币价值为 $0，赎回不会获得任何 USDC，但会清
 
 ### Q: 如何知道哪个结果获胜？
 A: 通过 Polymarket API 或网站查看市场的结算结果。
-
